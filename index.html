@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part 2 音読練習アプリ</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --main: #2563eb;
+      --main-dark: #1d4ed8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --soft: #dbeafe;
+      --line: #e5e7eb;
+      --danger: #ef4444;
+      --ok: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      color: white;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.95;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      margin: 16px 0;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(229, 231, 235, 0.9);
+    }
+
+    .label {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--main-dark);
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .sentence-box {
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      border-radius: 16px;
+      border: 2px solid var(--soft);
+      background: #eff6ff;
+    }
+
+    #sentenceText {
+      font-size: clamp(1.45rem, 4vw, 2.35rem);
+      font-weight: 750;
+      line-height: 1.45;
+    }
+
+    .translation {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--main);
+      color: white;
+      transition: transform 0.05s, background 0.2s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:hover {
+      background: var(--main-dark);
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button.secondary:hover {
+      background: #d1d5db;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.ok {
+      background: var(--ok);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .speed-area {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--main);
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background: var(--main);
+      border-radius: 999px;
+      transition: width 0.2s;
+    }
+
+    .sentence-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .sentence-item {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 0.96rem;
+    }
+
+    .sentence-item.active {
+      border-color: var(--main);
+      background: #eff6ff;
+      font-weight: 700;
+    }
+
+    .record-box {
+      border: 1px dashed #93c5fd;
+      background: #f8fbff;
+      padding: 14px;
+      border-radius: 14px;
+      margin-top: 12px;
+    }
+
+    #recordStatus {
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .tips {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      header h1 {
+        font-size: 1.35rem;
+      }
+
+      .sentence-box {
+        min-height: 210px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Part 2 音読練習アプリ</h1>
+    <p>1文ずつ聞く → まねして読む → 録音して確認</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <span class="label">Sentence Practice</span>
+      <div class="sentence-box">
+        <div id="sentenceText"></div>
+      </div>
+      <div class="translation" id="translationText"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="sentenceNumber"></span>
+          <span id="progressPercent"></span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="secondary" id="prevBtn">← 前へ</button>
+        <button id="playBtn">▶ 発音</button>
+        <button id="repeatBtn">🔁 もう一度</button>
+        <button class="secondary" id="nextBtn">次へ →</button>
+      </div>
+
+      <div class="controls">
+        <button class="secondary" id="playAllBtn">▶ 全文再生</button>
+        <button class="secondary" id="stopBtn">■ 停止</button>
+        <button class="secondary" id="randomBtn">🎲 ランダム</button>
+        <button class="secondary" id="resetBtn">最初へ</button>
+      </div>
+
+      <div class="speed-area">
+        <div class="speed-row">
+          <strong>スピード</strong>
+          <input type="range" id="speedRange" min="0.5" max="1.3" value="0.85" step="0.05">
+          <strong id="speedValue">0.85x</strong>
+        </div>
+        <div class="small">おすすめ：最初は 0.75〜0.85、慣れたら 1.0 にしましょう。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="label">Recording</span>
+      <p class="tips">「録音開始」を押して自分の音読を録音できます。録音後、すぐに再生して確認できます。</p>
+      <div class="record-box">
+        <div id="recordStatus">録音待機中</div>
+        <div class="controls">
+          <button class="ok" id="startRecordBtn">● 録音開始</button>
+          <button class="danger" id="stopRecordBtn" disabled>■ 録音停止</button>
+          <button class="secondary" id="clearRecordBtn" disabled>録音を消す</button>
+          <button class="secondary" id="downloadRecordBtn" disabled>保存</button>
+        </div>
+        <audio id="recordedAudio" controls style="display:none;"></audio>
+      </div>
+      <p class="small">※ 録音機能はマイク許可が必要です。GitHub PagesなどHTTPSのページで使うと安定します。</p>
+    </section>
+
+    <section class="card">
+      <span class="label">Sentence List</span>
+      <div class="sentence-list" id="sentenceList"></div>
+    </section>
+  </main>
+
+  <script>
+    const sentences = [
+      {
+        en: "Mr. Jones introduces three tips for having better sleep.",
+        ja: "ジョーンズ先生は、よりよい睡眠のための3つのコツを紹介します。"
+      },
+      {
+        en: "You have to get enough sleep every night to avoid having sleep debt.",
+        ja: "睡眠負債を避けるためには、毎晩十分な睡眠をとらなければなりません。"
+      },
+      {
+        en: "To this end, it is important to fall asleep quickly when you go to bed.",
+        ja: "この目的のためには、寝るときにすぐ眠りにつくことが大切です。"
+      },
+      {
+        en: "First, you should not have dinner or a snack late at night.",
+        ja: "第一に、夜遅くに夕食や軽食をとるべきではありません。"
+      },
+      {
+        en: "It takes you three hours to digest what you have eaten.",
+        ja: "食べたものを消化するには3時間かかります。"
+      },
+      {
+        en: "If you go to bed with a full stomach, your body will still be working to digest food.",
+        ja: "満腹のまま寝ると、体はまだ食べ物を消化するために働いています。"
+      },
+      {
+        en: "As a result, you may have trouble falling asleep.",
+        ja: "その結果、眠りにつきにくくなるかもしれません。"
+      },
+      {
+        en: "Second, you should not spend a long time on your smartphone or other digital device before going to bed.",
+        ja: "第二に、寝る前にスマートフォンやその他のデジタル機器を長時間使うべきではありません。"
+      },
+      {
+        en: "These devices emit blue light, which reduces your production of melatonin.",
+        ja: "これらの機器はブルーライトを出し、それがメラトニンの生成を減らします。"
+      },
+      {
+        en: "This hormone makes you feel sleepy.",
+        ja: "このホルモンは眠気を感じさせます。"
+      },
+      {
+        en: "Third, you should not do too much physical activity at night.",
+        ja: "第三に、夜に激しい運動をしすぎるべきではありません。"
+      },
+      {
+        en: "Running, for example, will stimulate your body.",
+        ja: "たとえばランニングは、体を刺激します。"
+      },
+      {
+        en: "It will be more difficult for you to fall asleep.",
+        ja: "眠りにつくことがより難しくなります。"
+      }
+    ];
+
+    let currentIndex = 0;
+    let isPlayingAll = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedBlobUrl = null;
+
+    const sentenceText = document.getElementById("sentenceText");
+    const translationText = document.getElementById("translationText");
+    const sentenceNumber = document.getElementById("sentenceNumber");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressFill = document.getElementById("progressFill");
+    const sentenceList = document.getElementById("sentenceList");
+    const speedRange = document.getElementById("speedRange");
+    const speedValue = document.getElementById("speedValue");
+
+    const prevBtn = document.getElementById("prevBtn");
+    const playBtn = document.getElementById("playBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const playAllBtn = document.getElementById("playAllBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const startRecordBtn = document.getElementById("startRecordBtn");
+    const stopRecordBtn = document.getElementById("stopRecordBtn");
+    const clearRecordBtn = document.getElementById("clearRecordBtn");
+    const downloadRecordBtn = document.getElementById("downloadRecordBtn");
+    const recordStatus = document.getElementById("recordStatus");
+    const recordedAudio = document.getElementById("recordedAudio");
+
+    function render() {
+      const item = sentences[currentIndex];
+      sentenceText.textContent = item.en;
+      translationText.textContent = item.ja;
+      sentenceNumber.textContent = `${currentIndex + 1} / ${sentences.length}`;
+      const percent = Math.round(((currentIndex + 1) / sentences.length) * 100);
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === sentences.length - 1;
+
+      [...document.querySelectorAll(".sentence-item")].forEach((el, i) => {
+        el.classList.toggle("active", i === currentIndex);
+      });
+    }
+
+    function buildSentenceList() {
+      sentenceList.innerHTML = "";
+      sentences.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "sentence-item";
+        div.textContent = `${index + 1}. ${item.en}`;
+        div.addEventListener("click", () => {
+          stopSpeech();
+          currentIndex = index;
+          render();
+        });
+        sentenceList.appendChild(div);
+      });
+    }
+
+    function getEnglishVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang === "en-US" && /Samantha|Google|Microsoft|Natural|English/i.test(v.name));
+      const enUS = voices.find(v => v.lang === "en-US");
+      const enGB = voices.find(v => v.lang === "en-GB");
+      const anyEnglish = voices.find(v => v.lang && v.lang.startsWith("en"));
+      return preferred || enUS || enGB || anyEnglish || null;
+    }
+
+    function speakCurrent(callback) {
+      stopSpeech();
+
+      const utterance = new SpeechSynthesisUtterance(sentences[currentIndex].en);
+      utterance.lang = "en-US";
+      utterance.rate = Number(speedRange.value);
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      const voice = getEnglishVoice();
+      if (voice) utterance.voice = voice;
+
+      utterance.onend = () => {
+        if (typeof callback === "function") callback();
+      };
+
+      utterance.onerror = () => {
+        if (typeof callback === "function") callback();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      isPlayingAll = false;
+      window.speechSynthesis.cancel();
+    }
+
+    function playAllFromCurrent() {
+      isPlayingAll = true;
+      speakCurrent(() => {
+        if (!isPlayingAll) return;
+
+        setTimeout(() => {
+          if (!isPlayingAll) return;
+
+          if (currentIndex < sentences.length - 1) {
+            currentIndex++;
+            render();
+            playAllFromCurrent();
+          } else {
+            isPlayingAll = false;
+          }
+        }, 700);
+      });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      stopSpeech();
+      if (currentIndex > 0) {
+        currentIndex--;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      stopSpeech();
+      if (currentIndex < sentences.length - 1) {
+        currentIndex++;
+        render();
+      }
+    });
+
+    playBtn.addEventListener("click", () => speakCurrent());
+    repeatBtn.addEventListener("click", () => speakCurrent());
+    playAllBtn.addEventListener("click", () => {
+      stopSpeech();
+      setTimeout(playAllFromCurrent, 100);
+    });
+    stopBtn.addEventListener("click", stopSpeech);
+
+    randomBtn.addEventListener("click", () => {
+      stopSpeech();
+      currentIndex = Math.floor(Math.random() * sentences.length);
+      render();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      stopSpeech();
+      currentIndex = 0;
+      render();
+    });
+
+    speedRange.addEventListener("input", () => {
+      speedValue.textContent = `${Number(speedRange.value).toFixed(2)}x`;
+    });
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = event => {
+          if (event.data.size > 0) recordedChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+
+          if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+          recordedBlobUrl = URL.createObjectURL(blob);
+
+          recordedAudio.src = recordedBlobUrl;
+          recordedAudio.style.display = "block";
+
+          clearRecordBtn.disabled = false;
+          downloadRecordBtn.disabled = false;
+          recordStatus.textContent = "録音完了：再生して確認できます。";
+
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        recordStatus.textContent = `録音中：Sentence ${currentIndex + 1} を読んでください。`;
+        startRecordBtn.disabled = true;
+        stopRecordBtn.disabled = false;
+        clearRecordBtn.disabled = true;
+        downloadRecordBtn.disabled = true;
+      } catch (error) {
+        recordStatus.textContent = "録音できませんでした。ブラウザのマイク許可を確認してください。";
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        startRecordBtn.disabled = false;
+        stopRecordBtn.disabled = true;
+      }
+    }
+
+    function clearRecording() {
+      if (recordedBlobUrl) {
+        URL.revokeObjectURL(recordedBlobUrl);
+        recordedBlobUrl = null;
+      }
+
+      recordedAudio.removeAttribute("src");
+      recordedAudio.style.display = "none";
+      clearRecordBtn.disabled = true;
+      downloadRecordBtn.disabled = true;
+      recordStatus.textContent = "録音待機中";
+    }
+
+    function downloadRecording() {
+      if (!recordedBlobUrl) return;
+
+      const link = document.createElement("a");
+      link.href = recordedBlobUrl;
+      link.download = `sleep_part2_sentence_${currentIndex + 1}.webm`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    startRecordBtn.addEventListener("click", startRecording);
+    stopRecordBtn.addEventListener("click", stopRecording);
+    clearRecordBtn.addEventListener("click", clearRecording);
+    downloadRecordBtn.addEventListener("click", downloadRecording);
+
+    // iPhone / iPadでは音声リストの読み込みが遅れることがあるため、後から再描画
+    window.speechSynthesis.onvoiceschanged = () => {
+      getEnglishVoice();
+    };
+
+    buildSentenceList();
+    render();
+  </script>
+</body>
+</html>
